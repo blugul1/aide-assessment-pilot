@@ -138,6 +138,7 @@ if (typeof document !== 'undefined') {
     fetch('items.json')
       .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
       .then(function (d) {
+        if (!d || !Array.isArray(d.assessments) || !Array.isArray(d.items)) throw new Error('items.json کی ساخت درست نہیں (assessments یا items نہیں ملے)۔');
         DATA = d;
         renderHome();
         show('screen-home');
@@ -156,9 +157,9 @@ if (typeof document !== 'undefined') {
       card.className = 'assess-card';
       card.innerHTML =
         '<span class="assess-name">' + a.name + '</span>' +
-        '<span class="assess-meta">' + a.audience + ' | ' + a.pool_items + ' سوال | ' +
+        '<span class="assess-meta">' + a.audience + ' | ' + (a.final_items || a.pool_items) + ' سوال | ' +
         a.scales.length + ' پیمانے</span>' +
-        '<span class="assess-note">آزمائشی پول</span>';
+        '<span class="assess-note">آزمائش سے پہلے کا نسخہ</span>';
       card.addEventListener('click', function () { startAssessment(a); });
       wrap.appendChild(card);
     });
@@ -246,7 +247,7 @@ if (typeof document !== 'undefined') {
       html += '<tr><td>' + name + '</td><td>' + s.score + '</td><td>' + s.max + '</td></tr>';
     });
     html += '<tr class="total-row"><td>کل</td><td>' + scores.total + '</td><td>' + scores.maxTotal + '</td></tr></table>';
-    html += '<p class="pilot-note">یہ آزمائشی پول ہے۔ ابھی کوئی درجہ بندی، نتیجہ یا فیصلہ طے نہیں ہوا؛ نمبر صرف آزمائش کے اعداد ہیں۔</p>';
+    html += '<p class="pilot-note">یہ آزمائش سے پہلے کا آخری نسخہ ہے۔ ابھی کوئی درجہ بندی، نتیجہ یا فیصلہ طے نہیں ہوا؛ نمبر صرف آزمائش کے اعداد ہیں۔</p>';
     $('results-body').innerHTML = html;
     $('results-title').textContent = state.assessment.name + ' — نتیجہ';
     show('screen-results');
